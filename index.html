@@ -39,6 +39,39 @@
         <h1>Типы встреч</h1>
         <div id="catalog" aria-live="polite"></div>
       </section>
+      <section id="book" hidden>
+        <a class="back" href="#types">← Все типы встреч</a>
+        <p id="booking-status" role="status"></p>
+        <div id="schedule" hidden>
+          <h1></h1>
+          <p class="demo-note"></p>
+          <div class="booking-layout">
+            <div class="picker">
+              <h2>Выберите дату</h2>
+              <div id="dates" role="group" aria-label="Дата"></div>
+              <h2 id="day"></h2>
+              <div id="times" role="group" aria-label="Время"></div>
+            </div>
+            <form id="reservation">
+              <h2>Ваша встреча</h2>
+              <p id="selection" aria-live="polite"></p>
+              <label>Псевдоним
+                <input name="guestName" required maxlength="60" placeholder="Например, Лис" autocomplete="off" />
+              </label>
+              <small>Запись видна всем. Не указывайте личные данные.</small>
+              <p role="alert"></p>
+              <button type="submit" class="primary" disabled>Подтвердить запись</button>
+            </form>
+          </div>
+        </div>
+        <div id="confirmation" role="status" hidden>
+          <span aria-hidden="true">✓</span>
+          <h1>Вы записаны</h1>
+          <h2></h2>
+          <p></p>
+          <a class="primary" href="#types">Выбрать другую встречу</a>
+        </div>
+      </section>
       <section id="owner" hidden>
         <h1>Предстоящие встречи</h1>
         <p class="demo-note">Демо открыто всем. Используйте только вымышленные данные.</p>

@@ -12,5 +12,5 @@ test("гость сравнивает типы встреч и выбирает 
   await expect(page.getByRole("button", { name: /Знакомство/ })).toContainText("15 мин");
   await expect(page.getByRole("button", { name: /Рабочая сессия/ })).toContainText("60 мин");
   await consultation.click();
-  await expect(consultation).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Консультация" })).toBeVisible();
 });

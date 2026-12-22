@@ -19,4 +19,12 @@ test("владелец исправляет занятый ID и публику�
   const published = page.getByRole("button", { name: new RegExp(title) });
   await expect(published).toContainText(description);
   await expect(published).toContainText("45 мин");
+  await published.click();
+  await page.getByRole("button", { name: "13:15", exact: true }).click();
+  await page.getByLabel("Псевдоним").fill("Заяц");
+  await page.getByRole("button", { name: "Подтвердить запись" }).click();
+  await expect(page.getByRole("heading", { name: "Вы записаны" })).toBeVisible();
+  await expect(page.getByText("13:15–14:00", { exact: false })).toBeVisible();
+  await page.getByRole("link", { name: "Владельцу" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Заяц" })).toContainText(title);
 });

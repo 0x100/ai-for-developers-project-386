@@ -1,4 +1,5 @@
 import { createEventType, listEventTypes } from "../generated/sdk";
+import { showBooking, showMeetings } from "./booking";
 import "./style.css";
 
 async function showCatalog() {
@@ -14,7 +15,6 @@ async function showCatalog() {
   for (const type of data) {
     const button = document.createElement("button");
     button.value = type.id;
-    button.ariaPressed = "false";
     const duration = document.createElement("span");
     duration.textContent = `${type.durationMinutes} мин`;
     const title = document.createElement("strong");
@@ -23,9 +23,7 @@ async function showCatalog() {
     description.textContent = type.description;
     button.append(duration, title, description);
     button.onclick = () => {
-      for (const option of catalog.querySelectorAll("button")) {
-        option.ariaPressed = String(option === button);
-      }
+      location.hash = `book/${type.id}`;
     };
     catalog.append(button);
   }
@@ -61,11 +59,14 @@ typeForm.onsubmit = async event => {
 function navigate() {
   const sections = [...document.querySelectorAll("main > section")];
   const hash = location.hash.slice(1);
-  const page = sections.some(section => section.id === hash) ? hash : "home";
+  const eventTypeId = /^book\/([a-z0-9-]+)$/.exec(hash)?.[1];
+  const page = eventTypeId ? "book" : ["types", "owner"].includes(hash) ? hash : "home";
   for (const section of sections) {
     section.toggleAttribute("hidden", section.id !== page);
   }
   if (page === "types") showCatalog();
+  if (eventTypeId) showBooking(eventTypeId);
+  if (page === "owner") showMeetings();
   window.scrollTo(0, 0);
 }
 
