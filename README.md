@@ -1,39 +1,37 @@
-# Календарь звонков
+# Созвон · Календарь звонков
 
+[![hexlet-check](https://github.com/0x100/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/0x100/ai-for-developers-project-386/actions/workflows/hexlet-check.yml)
+[![Check](https://github.com/0x100/ai-for-developers-project-386/actions/workflows/check.yml/badge.svg)](https://github.com/0x100/ai-for-developers-project-386/actions/workflows/check.yml)
 
-[![hexlet-check](https://github.com/0x100/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/0x100/ai-for-developers-project-386/actions)
+[Учебный проект Хекслета](https://ru.hexlet.io/programs/ai-for-developers).
+Один владелец, общий календарь, запись без регистрации.
 
-Разработайте совместно с ИИ сервис для бронирования календаря
+## Сценарий
 
-Учебный проект Хекслета: https://ru.hexlet.io/programs/ai-for-developers
-Как это должно работать: https://files.hexlet.app/a/2ipc5m
+1. Откройте «Владельцу» и создайте тип встречи с идентификатором `review`, названием «Разбор проекта», описанием и длительностью 60 минут.
+2. Как гость нажмите «Выбрать встречу», выберите «Разбор проекта», завтрашнюю дату и 10:00. Укажите псевдоним и подтвердите запись.
+3. Проверьте подтверждение и откройте «Владельцу». В списке появится встреча с 10:00 до 11:00. Для другого типа встречи начало в 10:30 уже недоступно, в 11:00 можно записаться.
 
-## Стек
+Расписание открыто на 14 дней с завтрашнего дня, ежедневно с 09:00 до 18:00 МСК (UTC+3). Время начала кратно 15 минутам.
+Все страницы публичны. Используйте вымышленные имена. После перезапуска процесса созданные типы встреч и бронирования сбрасываются.
 
-- Разное
+## Локальный запуск
 
-## Установка
+Нужен Node.js 26.13.0. Сервер использует встроенный HTTP-модуль, клиент собирается Vite.
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
-
-```bash
-git clone https://github.com/0x100/ai-for-developers-project-386.git
-cd ai-for-developers-project-386
+```sh
+npm ci
+npm run build
+npm start
 ```
 
-## Использование
+Откройте [localhost:8080](http://localhost:8080). Для смены порта задайте `PORT`.
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+## Проверки
 
----
+```sh
+npx playwright install chromium --only-shell
+npm run check
+```
 
-<details>
-<summary>Автоматические тесты Хекслета</summary>
-
-Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
-
-</details>
-
-## О Хекслете
-
-[Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
+Общая команда собирает клиент, запускает Oxlint, проверку типов, тесты HTTP и Playwright с настоящим сервером.
