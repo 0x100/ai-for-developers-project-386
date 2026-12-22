@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname } from "node:path";
-import type { ErrorMessage, EventType } from "../generated/sdk/index.ts";
+import type { Booking, ErrorMessage, EventType } from "../generated/sdk/index.ts";
+import { findSlot, isBooked, listSlots, upcomingBookings } from "./calendar.ts";
 
 const maxBodyBytes = 16 * 1024;
 const mime: Record<string, string> = {
@@ -52,7 +53,8 @@ function parseEventType(body: Record<string, unknown>): EventType | ErrorMessage
   return { id, title, description, durationMinutes };
 }
 
-export function createApp() {
+export function createApp(now = Date.now) {
+  const bookings: Booking[] = [];
   const eventTypes: EventType[] = [
     {
       id: "intro",
@@ -98,6 +100,36 @@ export function createApp() {
       }
       eventTypes.push(eventType);
       return sendJson(response, 201, eventType);
+    }
+
+    if (path === "/api/slots" && request.method === "GET") {
+      const eventTypeId = new URLSearchParams(request.url!.slice(path.length)).get("eventTypeId");
+      const eventType = eventTypes.find(type => type.id === eventTypeId);
+      if (!eventType) return sendJson(response, 400, { message: "Неизвестный тип встречи." });
+      return sendJson(response, 200, listSlots(now(), eventType.durationMinutes, bookings));
+    }
+
+    if (path === "/api/bookings" && request.method === "GET") {
+      return sendJson(response, 200, upcomingBookings(now(), bookings));
+    }
+
+    if (path === "/api/bookings" && request.method === "POST") {
+      const body = await readJson(request);
+      if (!body) return sendJson(response, 400, { message: "Отправьте объект JSON." });
+      const eventType = eventTypes.find(type => type.id === body.eventTypeId);
+      if (!eventType) return sendJson(response, 400, { message: "Неизвестный тип встречи." });
+      const { guestName } = body;
+      if (typeof guestName !== "string" || !guestName.trim() || [...guestName].length > 60) {
+        return sendJson(response, 400, { message: "Введите псевдоним длиной до 60 символов." });
+      }
+      const slot = findSlot(now(), eventType.durationMinutes, body.startsAt);
+      if (!slot) return sendJson(response, 400, { message: "Выберите время из расписания." });
+      if (isBooked(slot, bookings)) {
+        return sendJson(response, 409, { message: "Это время уже занято. Выберите другой слот." });
+      }
+      const booking = { eventTypeId: eventType.id, ...slot, guestName };
+      bookings.push(booking);
+      return sendJson(response, 201, booking);
     }
 
     const file = files.get(path);
