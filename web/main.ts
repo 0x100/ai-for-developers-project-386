@@ -1,4 +1,4 @@
-import { listEventTypes } from "../generated/sdk";
+import { createEventType, listEventTypes } from "../generated/sdk";
 import "./style.css";
 
 async function showCatalog() {
@@ -30,6 +30,33 @@ async function showCatalog() {
     catalog.append(button);
   }
 }
+
+const typeForm = document.querySelector<HTMLFormElement>("#event-type")!;
+typeForm.onsubmit = async event => {
+  event.preventDefault();
+  const fields = new FormData(typeForm);
+  const submit = typeForm.querySelector("button")!;
+  const alert = typeForm.querySelector('[role="alert"]')!;
+  alert.textContent = "";
+  submit.disabled = true;
+  const { data, error, response } = await createEventType({
+    body: {
+      id: String(fields.get("id")),
+      title: String(fields.get("title")).trim(),
+      description: String(fields.get("description")).trim(),
+      durationMinutes: Number(fields.get("durationMinutes")),
+    },
+  });
+  submit.disabled = false;
+  if (!data) {
+    alert.textContent = response && error?.message
+      ? error.message
+      : "Не удалось создать тип встречи. Попробуйте ещё раз.";
+    return;
+  }
+  typeForm.reset();
+  location.hash = "types";
+};
 
 function navigate() {
   const sections = [...document.querySelectorAll("main > section")];

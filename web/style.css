@@ -120,3 +120,39 @@ footer { margin-top: 40px; padding: 22px 0; border-top: 1px solid var(--line); c
   padding-top: 28px;
 }
 #catalog button[aria-pressed="true"]::after { content: "Выбрано ✓"; }
+
+.demo-note { margin: 14px 0 28px; color: var(--muted); }
+.owner-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(44%, 440px);
+  gap: 32px;
+  align-items: start;
+}
+#meetings { padding: 24px; background: #f7f5ff; border-radius: 22px; }
+#event-type {
+  display: grid;
+  gap: 16px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+#event-type label { font-weight: 600; }
+#event-type input, #event-type textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #cfccde;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-weight: 400;
+  outline-color: var(--accent);
+  resize: vertical;
+}
+#event-type small { margin-top: -10px; color: var(--muted); }
+#event-type [role="alert"] { color: #b0203b; }
+#event-type [role="alert"]:empty { display: none; }
+#event-type button { justify-content: center; width: 100%; }
+#event-type button:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 760px) {
+  .owner-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
