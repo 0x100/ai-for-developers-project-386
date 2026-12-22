@@ -7,3 +7,8 @@ test("с главной можно перейти к записи и встре�
   await page.getByRole("link", { name: "Владельцу" }).click();
   await expect(page.getByRole("heading", { name: "Предстоящие встречи" })).toBeVisible();
 });
+
+test("неизвестный адрес открывает главную", async ({ page }) => {
+  await page.goto("/#unknown");
+  await expect(page.getByRole("link", { name: "Выбрать встречу" })).toBeVisible();
+});

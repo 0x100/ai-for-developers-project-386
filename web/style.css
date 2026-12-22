@@ -81,3 +81,42 @@ footer { margin-top: 40px; padding: 22px 0; border-top: 1px solid var(--line); c
   .hero img { max-width: 290px; margin-top: 18px; }
   .steps { grid-template-columns: 1fr; gap: 22px; margin: 32px 2%; }
 }
+
+#catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: 20px;
+  margin-top: 32px;
+}
+#catalog button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: white;
+  text-align: left;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#catalog button:hover, #catalog button[aria-pressed="true"] { border-color: var(--accent); }
+#catalog button[aria-pressed="true"] { background: #f7f5ff; }
+#catalog button span:first-child {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #eeeaff;
+  color: var(--accent);
+  font-weight: 650;
+}
+#catalog button:nth-child(3n+2) span:first-child { color: #ae4c11; background: #ffeada; }
+#catalog button:nth-child(3n) span:first-child { color: #157658; background: #daf6ed; }
+#catalog strong { color: #201d38; font-size: 24px; margin: 20px 0 8px; }
+#catalog button::after {
+  content: "Выбрать →";
+  color: var(--accent);
+  font-weight: 620;
+  margin-top: auto;
+  padding-top: 28px;
+}
+#catalog button[aria-pressed="true"]::after { content: "Выбрано ✓"; }

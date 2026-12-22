@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname } from "node:path";
+import type { EventType } from "../generated/sdk/index.ts";
 
 const mime: Record<string, string> = {
   ".css": "text/css",
@@ -9,17 +10,47 @@ const mime: Record<string, string> = {
 };
 
 export function createApp() {
-  const files = new Map([["/", "text/html"]]);
+  const eventTypes: EventType[] = [
+    {
+      id: "intro",
+      title: "Знакомство",
+      description: "Познакомимся, обсудим ваш вопрос и наметим следующие шаги.",
+      durationMinutes: 15,
+    },
+    {
+      id: "consultation",
+      title: "Консультация",
+      description: "Разберём конкретную задачу и сравним варианты решения.",
+      durationMinutes: 30,
+    },
+    {
+      id: "workshop",
+      title: "Рабочая сессия",
+      description: "Поработаем над проектом вместе и составим план действий.",
+      durationMinutes: 60,
+    },
+  ];
+
+  const files = new Map([
+    ["/", { type: "text/html", body: readFileSync("dist/index.html") }],
+  ]);
   for (const name of readdirSync("dist/assets")) {
-    files.set(`/assets/${name}`, mime[extname(name)]);
+    const path = `/assets/${name}`;
+    files.set(path, { type: mime[extname(name)], body: readFileSync("dist" + path) });
   }
 
   return createServer((request, response) => {
     const path = request.url!.split("?")[0];
-    const type = files.get(path);
-    if (type && request.method === "GET") {
-      response.writeHead(200, { "Content-Type": type + "; charset=utf-8" });
-      response.end(readFileSync(path === "/" ? "dist/index.html" : "dist" + path));
+    if (path === "/api/event-types" && request.method === "GET") {
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      response.end(JSON.stringify(eventTypes));
+      return;
+    }
+
+    const file = files.get(path);
+    if (file && request.method === "GET") {
+      response.writeHead(200, { "Content-Type": file.type + "; charset=utf-8" });
+      response.end(file.body);
       return;
     }
     response.writeHead(404).end();
