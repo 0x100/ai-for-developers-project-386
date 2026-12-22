@@ -2,10 +2,11 @@ import { createEventType, listEventTypes } from "../generated/sdk";
 import { showBooking, showMeetings } from "./booking";
 import "./style.css";
 
-async function showCatalog() {
+async function showCatalog(signal: AbortSignal) {
   const catalog = document.querySelector<HTMLElement>("#catalog")!;
   catalog.textContent = "Загружаем типы встреч…";
-  const { data } = await listEventTypes();
+  const { data } = await listEventTypes({ signal });
+  if (signal.aborted) return;
   if (!data) {
     catalog.textContent = "Не удалось загрузить типы встреч. Обновите страницу.";
     return;
@@ -29,11 +30,13 @@ async function showCatalog() {
   }
 }
 
+let navigation: AbortController;
 const typeForm = document.querySelector<HTMLFormElement>("#event-type")!;
+const submit = typeForm.querySelector("button")!;
 typeForm.onsubmit = async event => {
   event.preventDefault();
+  const { signal } = navigation;
   const fields = new FormData(typeForm);
-  const submit = typeForm.querySelector("button")!;
   const alert = typeForm.querySelector('[role="alert"]')!;
   alert.textContent = "";
   submit.disabled = true;
@@ -45,6 +48,7 @@ typeForm.onsubmit = async event => {
       durationMinutes: Number(fields.get("durationMinutes")),
     },
   });
+  if (signal.aborted) return;
   submit.disabled = false;
   if (!data) {
     alert.textContent = response && error?.message
@@ -57,6 +61,9 @@ typeForm.onsubmit = async event => {
 };
 
 function navigate() {
+  navigation?.abort();
+  navigation = new AbortController();
+  const { signal } = navigation;
   const sections = [...document.querySelectorAll("main > section")];
   const hash = location.hash.slice(1);
   const eventTypeId = /^book\/([a-z0-9-]+)$/.exec(hash)?.[1];
@@ -64,9 +71,12 @@ function navigate() {
   for (const section of sections) {
     section.toggleAttribute("hidden", section.id !== page);
   }
-  if (page === "types") showCatalog();
-  if (eventTypeId) showBooking(eventTypeId);
-  if (page === "owner") showMeetings();
+  if (page === "types") showCatalog(signal);
+  if (eventTypeId) showBooking(eventTypeId, signal);
+  if (page === "owner") {
+    submit.disabled = false;
+    showMeetings(signal);
+  }
   window.scrollTo(0, 0);
 }
 

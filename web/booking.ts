@@ -15,10 +15,11 @@ function interval(booking: Booking) {
   return `${dayLabel.format(new Date(booking.startsAt))} · ${time(booking.startsAt)}–${time(booking.endsAt)} МСК`;
 }
 
-export async function showMeetings() {
+export async function showMeetings(signal: AbortSignal) {
   const meetings = document.querySelector("#meetings")!;
   meetings.textContent = "Загружаем встречи…";
-  const [bookings, types] = await Promise.all([listBookings(), listEventTypes()]);
+  const [bookings, types] = await Promise.all([listBookings({ signal }), listEventTypes({ signal })]);
+  if (signal.aborted) return;
   if (!bookings.data || !types.data) {
     meetings.textContent = "Не удалось загрузить встречи. Обновите страницу.";
     return;
@@ -36,7 +37,9 @@ export async function showMeetings() {
     title.textContent = titles.get(booking.eventTypeId) ?? booking.eventTypeId;
     const when = document.createElement("span");
     when.textContent = interval(booking);
-    row.append(when, title, `Гость · ${booking.guestName}`);
+    const guestName = document.createElement("p");
+    guestName.textContent = `Гость · ${booking.guestName}`;
+    row.append(when, title, guestName);
     list.append(row);
   }
   meetings.replaceChildren(list);
@@ -53,13 +56,16 @@ const submit = form.querySelector("button")!;
 const selection = form.querySelector("#selection")!;
 const notice = form.querySelector('[role="alert"]')!;
 
-export async function showBooking(eventTypeId: string) {
+export async function showBooking(eventTypeId: string, signal: AbortSignal) {
   schedule.hidden = true;
   schedule.inert = false;
   confirmation.hidden = true;
   status.textContent = "Загружаем расписание…";
-  const [types, slots] = await Promise.all([listEventTypes(), listSlots({ query: { eventTypeId } })]);
-  if (location.hash !== `#book/${eventTypeId}`) return;
+  const [types, slots] = await Promise.all([
+    listEventTypes({ signal }),
+    listSlots({ query: { eventTypeId }, signal }),
+  ]);
+  if (signal.aborted) return;
   const type = types.data?.find(type => type.id === eventTypeId);
   if (!type || !slots.data) {
     status.textContent = slots.response?.status === 400
@@ -127,8 +133,7 @@ export async function showBooking(eventTypeId: string) {
     const body = { eventTypeId, startsAt, guestName: guest.value.trim() };
     schedule.inert = true;
     const { data, error, response } = await createBooking({ body });
-    schedule.inert = false;
-    if (location.hash !== `#book/${eventTypeId}`) return;
+    if (signal.aborted) return;
     if (data) {
       schedule.hidden = true;
       confirmation.querySelector("h2")!.textContent = type.title;
@@ -139,12 +144,17 @@ export async function showBooking(eventTypeId: string) {
     }
     notice.textContent = response && error?.message ? error.message : "Не удалось записаться. Попробуйте ещё раз.";
     if (response?.status === 409) {
-      const updated = await listSlots({ query: { eventTypeId } });
-      if (location.hash !== `#book/${eventTypeId}`) return;
-      if (updated.data) showDays(updated.data, body.startsAt.slice(0, 10));
-      else times.textContent = "Обновите страницу, чтобы увидеть свободное время.";
+      const updated = await listSlots({ query: { eventTypeId }, signal });
+      if (signal.aborted) return;
+      if (!updated.data) {
+        schedule.hidden = true;
+        status.textContent = "Это время уже занято. Не удалось загрузить расписание. Обновите страницу.";
+        return;
+      }
+      showDays(updated.data, body.startsAt.slice(0, 10));
     } else {
       submit.disabled = false;
     }
+    schedule.inert = false;
   };
 }
