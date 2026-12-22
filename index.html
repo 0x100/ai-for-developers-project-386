@@ -39,7 +39,31 @@
         <h1>Типы встреч</h1>
         <div id="catalog" aria-live="polite"></div>
       </section>
-      <section id="owner" hidden><h1>Предстоящие встречи</h1></section>
+      <section id="owner" hidden>
+        <h1>Предстоящие встречи</h1>
+        <p class="demo-note">Демо открыто всем. Используйте только вымышленные данные.</p>
+        <div class="owner-layout">
+          <div id="meetings" aria-live="polite">Пока никто не записался.</div>
+          <form id="event-type">
+            <h2>Новый тип встречи</h2>
+            <label>Название
+              <input name="title" required maxlength="80" placeholder="Разбор проекта" />
+            </label>
+            <label>Описание
+              <textarea name="description" rows="3" required maxlength="300" placeholder="Что обсудим на встрече?"></textarea>
+            </label>
+            <label>ID
+              <input name="id" required maxlength="40" pattern="[a-z0-9\-]+" placeholder="review" aria-describedby="id-hint" />
+            </label>
+            <small id="id-hint">Строчные латинские буквы, цифры и дефисы.</small>
+            <label>Длительность, мин
+              <input name="durationMinutes" type="number" min="1" max="540" required value="30" />
+            </label>
+            <p role="alert"></p>
+            <button type="submit" class="primary">Создать тип встречи</button>
+          </form>
+        </div>
+      </section>
     </main>
     <footer>Московское время · UTC+3</footer>
   </body>

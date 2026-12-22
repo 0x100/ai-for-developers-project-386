@@ -1,13 +1,56 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname } from "node:path";
-import type { EventType } from "../generated/sdk/index.ts";
+import type { ErrorMessage, EventType } from "../generated/sdk/index.ts";
 
+const maxBodyBytes = 16 * 1024;
 const mime: Record<string, string> = {
   ".css": "text/css",
   ".js": "text/javascript",
   ".svg": "image/svg+xml",
 };
+
+function sendJson(response: ServerResponse, status: number, body: unknown) {
+  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  response.end(JSON.stringify(body));
+}
+
+async function readJson(request: IncomingMessage): Promise<Record<string, unknown> | undefined> {
+  try {
+    let size = 0;
+    const chunks: Buffer[] = [];
+    for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+      size += chunk.length;
+      if (size > maxBodyBytes) {
+        request.resume();
+        return;
+      }
+      chunks.push(chunk);
+    }
+    const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if (body && typeof body === "object" && !Array.isArray(body)) return body;
+  } catch {
+    return;
+  }
+}
+
+function parseEventType(body: Record<string, unknown>): EventType | ErrorMessage {
+  const { id, title, description, durationMinutes } = body;
+  if (typeof id !== "string" || !/^[a-z0-9-]{1,40}$/.test(id)) {
+    return { message: "ID должен содержать от 1 до 40 строчных латинских букв, цифр или дефисов." };
+  }
+  if (typeof title !== "string" || !title.trim() || [...title].length > 80) {
+    return { message: "Введите название длиной до 80 символов." };
+  }
+  if (typeof description !== "string" || !description.trim() || [...description].length > 300) {
+    return { message: "Введите описание длиной до 300 символов." };
+  }
+  if (typeof durationMinutes !== "number" || !Number.isInteger(durationMinutes)
+      || durationMinutes < 1 || durationMinutes > 540) {
+    return { message: "Укажите длительность в целых минутах от 1 до 540." };
+  }
+  return { id, title, description, durationMinutes };
+}
 
 export function createApp() {
   const eventTypes: EventType[] = [
@@ -39,12 +82,22 @@ export function createApp() {
     files.set(path, { type: mime[extname(name)], body: readFileSync("dist" + path) });
   }
 
-  return createServer((request, response) => {
+  return createServer(async (request, response) => {
     const path = request.url!.split("?")[0];
     if (path === "/api/event-types" && request.method === "GET") {
-      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-      response.end(JSON.stringify(eventTypes));
-      return;
+      return sendJson(response, 200, eventTypes);
+    }
+
+    if (path === "/api/event-types" && request.method === "POST") {
+      const body = await readJson(request);
+      if (!body) return sendJson(response, 400, { message: "Отправьте объект JSON." });
+      const eventType = parseEventType(body);
+      if ("message" in eventType) return sendJson(response, 400, eventType);
+      if (eventTypes.some(type => type.id === eventType.id)) {
+        return sendJson(response, 409, { message: "Этот ID уже занят. Выберите другой." });
+      }
+      eventTypes.push(eventType);
+      return sendJson(response, 201, eventType);
     }
 
     const file = files.get(path);
