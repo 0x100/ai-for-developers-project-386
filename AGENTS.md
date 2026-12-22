@@ -9,7 +9,7 @@ Node.js 26.13.0. Установка — `npm ci`, затем `npx playwright ins
 - Меняйте API сначала в `contract/main.tsp`. Запускайте `npm run generate`.
   Не редактируйте `generated/openapi.json`, `generated/sdk/` и `dist/` вручную.
   В браузере вызывайте API только через SDK.
-- Используйте Conventional Commits. В коммитах реализации указывайте номер тикета, например `feat: показать каталог (#1)`.
+- Используйте Conventional Commits. В коммитах реализации указывайте номер тикета, например `feat: показать каталог (#7)`.
 - Сохраняйте имя репозитория и `.github/workflows/hexlet-check.yml`.
 
 ## Agent skills
